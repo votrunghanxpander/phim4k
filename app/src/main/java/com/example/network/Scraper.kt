@@ -99,6 +99,8 @@ object Scraper {
         try {
             val doc = Jsoup.connect(episodeUrl)
                 .userAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36")
+                .header("Referer", BASE_URL)
+                .header("Accept-Language", "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7")
                 .get()
             
             val scripts = doc.select("script")
@@ -106,9 +108,16 @@ object Scraper {
                 val content = script.html()
                 if (content.contains("var player_aaaa=")) {
                     val json = content.substringAfter("var player_aaaa=").substringBefore("</script>").trim()
-                    // Extract "url" manually to avoid adding a heavy JSON parser if not needed, 
-                    // but we have moshi. Let's just use string manipulation for simplicity in scraper.
+                    
+                    // Filter out common ad patterns in the URL if any
                     val url = json.substringAfter("\"url\":\"").substringBefore("\"").replace("\\/", "/")
+                    
+                    // If the URL is empty or looks like an ad, try to look for other fields
+                    if (url.isEmpty() || url.contains("ads") || url.contains("advert")) {
+                        val backupUrl = json.substringAfter("\"url_next\":\"").substringBefore("\"").replace("\\/", "/")
+                        if (backupUrl.isNotEmpty()) return@withContext backupUrl
+                    }
+                    
                     return@withContext url
                 }
             }
