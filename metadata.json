@@ -1,0 +1,6 @@
+{
+  "name": "Phim4K",
+  "description": "Ứng dụng xem phim 4K online lấy nguồn từ phim4k.top, tối ưu cho thiết bị di động và Android TV.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
